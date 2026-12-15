@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookDrop</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><link rel="icon" href="./icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#faf8f1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#163d35;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--green:#116354;--line:#dfded3}
+main{max-width:642px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px 48px}button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{border:0;background:none;padding:0}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.row,.field,.go,.file,.past{display:flex;align-items:center;gap:10px}header{font:bold 25px Georgia;letter-spacing:-1px;padding-bottom:16px;border-bottom:1px solid var(--line)}header img{border-radius:10px}#help{margin-left:auto;font:600 14px system-ui;border:1px solid var(--line);border-radius:30px;padding:10px 15px}
+.hero{display:flex;align-items:center;justify-content:space-between;margin:34px 0 20px}.art{width:36%;height:auto;max-width:190px}h1,h2,p{margin:0}h1{font:normal clamp(35px,8.7vw,56px)/1.01 Georgia;letter-spacing:-.05em}em{color:var(--green)}form{padding:18px;background:#fffefa;border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 18px #382b1408}
+.field{padding:0 13px;background:#f6f5ef;border:1px solid #e7e6dd;border-radius:14px;height:56px}.field:focus-within{outline:2px solid var(--green)}input{width:100%;min-width:0;background:none;border:0;outline:0}input::placeholder{color:#717872}
+.row{justify-content:space-between;margin:16px 0;font-size:14px;font-weight:600}.switch{display:flex;background:#efefe7;padding:4px;border-radius:12px}.switch button{padding:10px 18px;font-weight:600;font-size:13px;border-radius:9px;color:#666e65}button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 5px #142f261a}
+.go{background:var(--green);color:white;width:100%;justify-content:center;border-radius:14px;min-height:54px;font-weight:600;text-decoration:none}.go:active{background:#0d473d}.file{width:100%;text-align:left;margin:18px 0 32px;border-radius:18px;background:#e3eee6;padding:17px;gap:14px}.file>svg:first-child{background:#fff9;width:44px;height:44px;padding:11px;border-radius:13px}.file>svg:last-child{margin-left:auto}small{display:block;font-size:13px;color:#576b61;margin-top:5px}h2{font:normal 26px Georgia;letter-spacing:-.6px}.history{border-top:1px solid var(--line);font-size:14px;color:#657369;padding:18px 0}.past{text-decoration:none;min-height:48px;border-bottom:1px solid var(--line);color:#163d35}.past span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.past b{margin-left:auto;font-size:12px}.muted{font-size:14px;color:#61756b}
+dialog{background:#fffefa;color:inherit;border:0;border-radius:24px;padding:24px;width:min(90%,420px);line-height:1.5}dialog::backdrop{background:#0c271e66}dialog p{margin:18px 0;overflow-wrap:anywhere}dialog button+button{margin-top:14px;width:100%}#status{font-size:14px;line-height:1.5;margin-top:12px}#status:empty,[hidden]{display:none!important}#status a{display:block;font-weight:bold;padding:8px 0}
+@media(max-width:380px){main{padding-inline:13px}form{padding:13px}.switch button{padding:10px 12px}.file{padding:12px;gap:9px}.field{padding:0 8px;gap:5px}}
+</style></head><body><main>
+<header><img src="./icon.png" width="36" height="36" alt="">BookDrop<button id="help">How to use</button></header>
+<section class="hero"><h1>Find your<br><em>next book.</em></h1>
+<svg class="art" viewBox="0 0 200 146" aria-hidden="true" stroke="#183e35" stroke-width="2">
+<ellipse cx="100" cy="132" rx="90" ry="8" fill="#e4e4d7" stroke="none"./>
+<g transform="rotate(3 100 112)"><path fill="#155e50" d="M178 96H40q-20 0-20 17t20 17h138v-5H42v-24h136z"./><path fill="#fff5dc" d="M174 101H42q-13 0-13 12t13 12h132q-5-12 0-24Z"./><path stroke="#c0b590" d="M48 109h113M51 116h99"./></g>
+<g transform="rotate(-4 90 83)"><path fill="#f6b65e" d="M16 67h134q17 0 17 15t-17 15H16v-5h135V72H16z"./><path fill="#fff7de" d="M19 72h130q11 0 11 10t-11 10H19q4-9 0-20Z"./><path fill="#da6745" d="M49 79h18v28l-9-7-9 7z"./></g>
+<g transform="rotate(-13 96 54)"><rect x="30" y="26" width="136" height="30" rx="7" fill="#77afa0"./><path d="M43 27v28m6-28v28m99-28v28m7-28v28M72 41h52"./></g>
+<path fill="#f6b65e" d="M169 5q0 16-12 17 12 0 12 17 2-16 13-17-12-2-13-17Z"./><path d="M12 33h14m-7-7v14M44 9l7 9M179 60l9-7"./>
+</svg></section>
+<form id="form"><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"./><path d="m15 15 6 6"./></svg><input type="search" required id="q" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
+<div class="row"><span>Search format</span><div class="switch"><button type="button" aria-pressed="true">EPUB</button><button type="button" aria-pressed="false">PDF</button></div></div>
+<button class="go"><span id="label">Search Anna’s Archive</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"./></svg></button><div role="status" id="status"></div></form>
+<button class="file" id="pick"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"./></svg><span><strong>Share to Apple Books</strong><small>Choose an EPUB or PDF from Files</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"./></svg></button>
+<input type="file" hidden id="file" accept=".epub,.pdf,application/pdf,application/epub+zip">
+<div class="row"><h2>Recent searches</h2><button class="muted" id="clear" hidden>Clear all</button></div><div class="history" id="history"></div>
+<dialog id="guide"><h2>Using BookDrop</h2><p><b>Install once.</b> In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p><p><b>Find a book.</b> Pick a format and search. Choose your edition on Anna’s Archive and complete the download there. You can also paste an HTTPS link.</p><p><b>Read in Books.</b> Open the downloaded file and tap Share → Books. Look under More if needed. You can also select the file here.</p><p>Recent titles stay in this browser. File sharing happens on your device. Only download books you have permission to use.</p><button class="go">Done</button></dialog>
+<dialog id="send"><h2>Ready to share</h2><p id="name"></p><p>Choose Books in the share sheet. If it’s missing, tap More.</p><button class="go" id="share">Open share sheet</button><button id="cancel">Cancel</button></dialog>
+</main><script src="./app.js"></script></body></html>
