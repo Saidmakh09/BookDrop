@@ -34,9 +34,9 @@ summary{cursor:pointer;font-size:15px;font-weight:600}
 #alarm button{padding:6px;text-decoration:underline}
 #alarm.done{background:#ffda97;color:#41341b}
 .hint a{font-weight:bold}#results h2{margin-bottom:8px}
-</style></head><body><main>
+#save:not(:empty){margin-bottom:12px}#save a{background:#e0ede5;color:#15594b}.details small:empty{display:none}</style></head><body><main>
 <header><img src="./icon.png" width="36" height="36" alt="">BookDrop<button id="help">How to use</button></header>
-<div id="alarm" hidden><span id="time"></span><button id="stop">Cancel</button></div><section class="hero"><h1>Find your<br><em>next book.</em></h1>
+<div id="alarm" hidden><span role="status" id="time"></span><button id="stop">Cancel</button></div><section class="hero"><h1>Find your<br><em>next book.</em></h1>
 <svg class="art" viewBox="0 0 200 146" aria-hidden="true" stroke="#183e35" stroke-width="2">
 <ellipse cx="100" cy="132" rx="90" ry="8" fill="#e4e4d7" stroke="none"/>
 <g transform="rotate(3 100 112)"><path fill="#155e50" d="M178 96H40q-20 0-20 17t20 17h138v-5H42v-24h136z"/><path fill="#fff5dc" d="M174 101H42q-13 0-13 12t13 12h132q-5-12 0-24Z"/><path stroke="#c0b590" d="M48 109h113M51 116h99"/></g>
@@ -46,12 +46,12 @@ summary{cursor:pointer;font-size:15px;font-weight:600}
 </svg></section>
 <form id="form"><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" required id="q" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
 <div class="row"><span>Preferred format</span><div class="switch"><button type="button" aria-pressed="true">EPUB</button><button type="button" aria-pressed="false">PDF</button></div></div>
-<button class="go"><span id="label">Find books</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div role="status" id="status"></div></form>
+<button class="go"><span id="label">Search in BookDrop</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div role="status" id="status"></div></form>
 <details id="timer"><summary>Set a download reminder</summary><div class="row"><label><input type="number" min="1" max="86400" id="seconds" value="37" inputmode="numeric"> seconds</label><button class="chip" id="start">Start timer</button></div><p class="hint">Enter the wait shown on the partner page. This reminder appears in BookDrop while open or when you return. It cannot check file readiness or alert your lock screen.</p></details>
 <section id="results" aria-label="Search results"></section>
 <button class="file" id="pick"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg><span><strong>Share to Apple Books</strong><small>Choose an EPUB or PDF from Files</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <input type="file" hidden id="file" accept=".epub,.pdf,application/pdf,application/epub+zip">
 <div class="row"><h2>Recent searches</h2><button class="muted" id="clear" hidden>Clear all</button></div><div class="history" id="history"></div>
-<dialog id="guide"><h2>Using BookDrop</h2><p><b>Install once.</b> In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p><p><b>Find a book.</b> Search Open Library and Project Gutenberg via Gutendex. Google Books is a fallback if Open Library is unavailable. Choose a listed download or search Anna’s Archive by title and author. Its partner waits and checks happen there. You can also paste an HTTPS link.</p><p><b>Read in Books.</b> Open the downloaded file and tap Share → Books. Look under More if needed. You can also select the file here.</p><p>Search history is stored locally. Searches are sent to the catalogs. File sharing happens on your device. Only download books you have permission to use.</p><button class="go">Done</button></dialog>
-<dialog id="send"><h2>Ready to share</h2><p id="name"></p><p>Choose Books in the share sheet. If it’s missing, tap More.</p><button class="go" id="share">Open share sheet</button><button id="cancel">Cancel</button></dialog>
-</main><script src="./app.js?v=2"></script></body></html>
+<dialog id="guide"><h2>Using BookDrop</h2><p><b>Install once.</b> In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p><p><b>Find a book.</b> Search Open Library and Project Gutenberg via Gutendex. Google Books is a fallback if Open Library is unavailable. If the original EPUB is unavailable, BookDrop may build a text edition from GITenberg. Tap Download for a listed file or paste a direct HTTPS file link. Websites that require a wait or a login cannot supply files here.</p><p><b>Read in Books.</b> Open the downloaded file and tap Share → Books. Look under More if needed. You can also select the file here.</p><p>Search history is stored locally. Searches are sent to the catalogs. File sharing happens on your device. Only download books you have permission to use.</p><button class="go">Done</button></dialog>
+<dialog id="send"><h2>File ready</h2><p id="name"></p><p id="shareHint"></p><div id="save"></div><button class="go" id="share">Share</button><button id="cancel">Cancel</button></dialog>
+</main><script src="./app.js?v=3"></script></body></html>
