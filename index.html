@@ -34,7 +34,38 @@ summary{cursor:pointer;font-size:15px;font-weight:600}
 #alarm button{padding:6px;text-decoration:underline}
 #alarm.done{background:#ffda97;color:#41341b}
 .hint a{font-weight:bold}#results h2{margin-bottom:8px}
-#save:not(:empty){margin-bottom:12px}#save a{background:#e0ede5;color:#15594b}.details small:empty{display:none}</style></head><body><main>
+#save:not(:empty){margin-bottom:12px}#save a{background:#e0ede5;color:#15594b}.details small:empty{display:none}
+#discover,#shelf{margin-top:26px}
+#discover .row,#shelf .row{margin-bottom:4px}
+#transfer{position:sticky;bottom:12px;z-index:5;color:white;background:#104c42;border-radius:18px;padding:12px 15px;box-shadow:0 6px 24px #17362826}
+#transfer .row{margin:0}#transfer small{color:#f0f9f5;font-weight:400}#transfer strong{overflow-wrap:anywhere}
+progress{width:100%;height:6px;margin-top:10px;accent-color:#ffc079}
+#done{margin-top:16px}
+#picks .item,#saved .item{align-items:center}
+#picks h3,#saved h3{font-size:18px}
+#picks .cover,#saved .cover{width:52px;height:76px}
+#picks .actions,#saved .actions{margin-top:8px}
+#picks .actions button,#saved .actions button{min-height:39px}
+.details .arch{background:#f0eedf;color:#405643}
+.details .notice,.notice{font-size:14px;line-height:1.4;margin-top:9px;overflow-wrap:anywhere}
+.actions:empty{display:none}.actions button:disabled{opacity:.65;cursor:wait}
+#results .band{background:#f0ecdc;padding:16px;border-radius:16px;line-height:1.45;font-size:15px;margin-top:12px}
+.band button{margin-top:10px}
+#more{margin-top:18px}#more>summary{padding:14px 0;color:#466259}
+#saved .remove{background:transparent;color:#6c7568}
+#remove #confirmRemove{background:#8f3b25}
+#share{margin-bottom:10px}#send #cancel{margin-top:0;padding:10px;min-width:100%}
+#results h2{font-size:24px}
+button:focus-visible,a:focus-visible{outline:3px solid #ca7a2b;outline-offset:2px}
+.hit{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.hit button{margin-top:8px}#archiveBody{margin-bottom:20px}#archiveName{font-weight:bold}#cancel,#keep{min-height:44px}
+#saved .filecover{font:700 13px system-ui;letter-spacing:.02em}
+#saved{max-height:46vh;overflow:auto;scrollbar-width:thin}
+#saved .item:last-child{border-bottom:0}
+#shelf{padding:0 14px 6px;border:1px solid var(--line);border-radius:18px;background:#fffefa}
+#archiveBody p{margin-block:10px}
+#guide,#send,#archive{max-height:85dvh;overflow-y:auto}
+#guide .chip{width:auto;margin-top:0}
+</style></head><body><main>
 <header><img src="./icon.png" width="36" height="36" alt="">BookDrop<button id="help">How to use</button></header>
 <div id="alarm" hidden><span role="status" id="time"></span><button id="stop">Cancel</button></div><section class="hero"><h1>Find your<br><em>next book.</em></h1>
 <svg class="art" viewBox="0 0 200 146" aria-hidden="true" stroke="#183e35" stroke-width="2">
@@ -44,14 +75,19 @@ summary{cursor:pointer;font-size:15px;font-weight:600}
 <g transform="rotate(-13 96 54)"><rect x="30" y="26" width="136" height="30" rx="7" fill="#77afa0"/><path d="M43 27v28m6-28v28m99-28v28m7-28v28M72 41h52"/></g>
 <path fill="#f6b65e" d="M169 5q0 16-12 17 12 0 12 17 2-16 13-17-12-2-13-17Z"/><path d="M12 33h14m-7-7v14M44 9l7 9M179 60l9-7"/>
 </svg></section>
-<form id="form"><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" required id="q" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
+<form id="form"><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" required id="q" enterkeyhint="search" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
 <div class="row"><span>Preferred format</span><div class="switch"><button type="button" aria-pressed="true">EPUB</button><button type="button" aria-pressed="false">PDF</button></div></div>
 <button class="go"><span id="label">Search in BookDrop</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div role="status" id="status"></div></form>
-<details id="timer"><summary>Set a download reminder</summary><div class="row"><label><input type="number" min="1" max="86400" id="seconds" value="37" inputmode="numeric"> seconds</label><button class="chip" id="start">Start timer</button></div><p class="hint">Enter the wait shown on the partner page. This reminder appears in BookDrop while open or when you return. It cannot check file readiness or alert your lock screen.</p></details>
 <section id="results" aria-label="Search results"></section>
-<button class="file" id="pick"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg><span><strong>Share to Apple Books</strong><small>Choose an EPUB or PDF from Files</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<div id="transfer" hidden><div class="row"><div><strong id="task"></strong><small id="progressText" role="status"></small></div><button class="chip" id="abort">Cancel</button></div><progress id="progress"></progress></div>
+<section id="shelf" aria-label="Downloads" hidden><div class="row"><h2>Downloads</h2><span class="muted">On this device</span></div><div id="saved"></div></section>
+<section id="discover"><div class="row"><h2>Free classics</h2><span class="muted">Tap to download</span></div><div id="picks"></div></section>
+<button class="file" id="pick"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg><span><strong>Add from Files</strong><small>Save an EPUB or PDF in BookDrop</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <input type="file" hidden id="file" accept=".epub,.pdf,application/pdf,application/epub+zip">
 <div class="row"><h2>Recent searches</h2><button class="muted" id="clear" hidden>Clear all</button></div><div class="history" id="history"></div>
-<dialog id="guide"><h2>Using BookDrop</h2><p><b>Install once.</b> In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p><p><b>Find a book.</b> Search Open Library and Project Gutenberg via Gutendex. Google Books is a fallback if Open Library is unavailable. If the original EPUB is unavailable, BookDrop may build a text edition from GITenberg. Tap Download for a listed file or paste a direct HTTPS file link. Websites that require a wait or a login cannot supply files here.</p><p><b>Read in Books.</b> Open the downloaded file and tap Share → Books. Look under More if needed. You can also select the file here.</p><p>Search history is stored locally. Searches are sent to the catalogs. File sharing happens on your device. Only download books you have permission to use.</p><button class="go">Done</button></dialog>
-<dialog id="send"><h2>File ready</h2><p id="name"></p><p id="shareHint"></p><div id="save"></div><button class="go" id="share">Share</button><button id="cancel">Cancel</button></dialog>
-</main><script src="./app.js?v=3"></script></body></html>
+<dialog id="guide"><h2>Using BookDrop</h2><p><b>Search.</b> Use a title, author, ISBN or a direct HTTPS file link. We check Open Library, Internet Archive, Google Books, Project Gutenberg and GITenberg. Text editions are rebuilt from the full text on your device.</p><p><b>Anna’s Archive.</b> Tap Check Anna’s Archive to send only the selected title, author and format to annas-archive.gl. BookDrop can use public files the source allows it to read. Partner queues and sign-ins cannot run here.</p><p><b>Keep a book.</b> Download saves the file on this device. Tap Share, then Books to keep a separate copy. Clearing site data can erase local downloads and search history. Only download files you have permission to use.</p><details id="timer"><summary>Optional reminder</summary><div class="row"><label><input type="number" min="1" max="86400" id="seconds" value="37" inputmode="numeric"> seconds</label><button class="chip" id="start">Start timer</button></div><p class="hint">This is a personal timer. It does not start a download or send push notifications.</p></details>
+<button class="go" id="done">Done</button></dialog>
+<dialog id="remove"><h2>Remove download?</h2><p id="removeInfo"></p><button class="go" id="confirmRemove">Remove from BookDrop</button><button id="keep">Keep book</button></dialog>
+<dialog id="archive"><h2>Anna’s Archive</h2><p id="archiveName"></p><div id="archiveBody" role="status"></div><button id="archiveDone" class="go">Close</button></dialog>
+<dialog id="send"><h2 id="ready">File ready</h2><p id="name"></p><p id="shareHint"></p><div id="save"></div><button class="go" id="share">Share</button><button id="cancel">Done</button></dialog>
+</main><script src="./app.js?v=4"></script></body></html>
