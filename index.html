@@ -65,6 +65,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #ca7a2b;outline-offset:2p
 #archiveBody p{margin-block:10px}
 #guide,#send,#archive{max-height:85dvh;overflow-y:auto}
 #guide .chip{width:auto;margin-top:0}
+#sources{display:flex;width:100%;margin:0 0 14px;background:#efefe7;border-radius:13px;padding:4px}
+#sources button{font-size:14px;font-weight:600;color:#58675d;border-radius:10px;padding:11px 5px;flex:1;min-height:44px}
+#sources button[aria-pressed=true]{color:#116354}
+#setup{margin-top:13px;color:#116354;min-height:36px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;width:100%}
+#archive h2{font-size:27px}#archive p{font-size:16px;margin:12px 0}#archive .hint{font-size:14px}
+#archive ol{margin:15px 0;padding-left:24px}#archive li{margin:11px 0;padding-left:4px}
+#archive li::marker{font-weight:bold;color:#116354}#archive a:not(.go){font-weight:650;color:#116354;text-underline-offset:3px;overflow-wrap:anywhere}
+#archive .go{margin-top:14px}#archive summary{font-size:14px;color:#376558;padding:7px 0}
+#archiveDone{margin-top:8px;min-height:44px;width:100%}
+#archive textarea{background:#f3f1e8;color:inherit;width:100%;font:14px monospace;min-height:110px;border:1px solid var(--line);border-radius:10px}
+#archive .chip{min-height:44px;width:auto;margin:0}
+#form #label{font-size:16px}
+@media(max-width:365px){#sources button{font-size:13px}.switch button{padding-inline:10px}}
 </style></head><body><main>
 <header><img src="./icon.png" width="36" height="36" alt="">BookDrop<button id="help">How to use</button></header>
 <div id="alarm" hidden><span role="status" id="time"></span><button id="stop">Cancel</button></div><section class="hero"><h1>Find your<br><em>next book.</em></h1>
@@ -75,9 +88,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ca7a2b;outline-offset:2p
 <g transform="rotate(-13 96 54)"><rect x="30" y="26" width="136" height="30" rx="7" fill="#77afa0"/><path d="M43 27v28m6-28v28m99-28v28m7-28v28M72 41h52"/></g>
 <path fill="#f6b65e" d="M169 5q0 16-12 17 12 0 12 17 2-16 13-17-12-2-13-17Z"/><path d="M12 33h14m-7-7v14M44 9l7 9M179 60l9-7"/>
 </svg></section>
-<form id="form"><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" required id="q" enterkeyhint="search" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
+<form id="form"><div id="sources" role="group" aria-label="Search source"><button type="button" id="annaMode">Anna’s Archive</button><button type="button" id="otherMode">Other catalogs</button></div><div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" required id="q" enterkeyhint="search" aria-label="Search or paste a link" placeholder="Title, author, ISBN or link" autocapitalize="off" spellcheck="false"></div>
 <div class="row"><span>Preferred format</span><div class="switch"><button type="button" aria-pressed="true">EPUB</button><button type="button" aria-pressed="false">PDF</button></div></div>
-<button class="go"><span id="label">Search in BookDrop</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div role="status" id="status"></div></form>
+<button class="go"><span id="label">Search Anna’s Archive</span></button><button type="button" id="setup">Set up iPhone search</button><div role="status" id="status"></div></form>
 <section id="results" aria-label="Search results"></section>
 <div id="transfer" hidden><div class="row"><div><strong id="task"></strong><small id="progressText" role="status"></small></div><button class="chip" id="abort">Cancel</button></div><progress id="progress"></progress></div>
 <section id="shelf" aria-label="Downloads" hidden><div class="row"><h2>Downloads</h2><span class="muted">On this device</span></div><div id="saved"></div></section>
@@ -85,9 +98,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #ca7a2b;outline-offset:2p
 <button class="file" id="pick"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg><span><strong>Add from Files</strong><small>Save an EPUB or PDF in BookDrop</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <input type="file" hidden id="file" accept=".epub,.pdf,application/pdf,application/epub+zip">
 <div class="row"><h2>Recent searches</h2><button class="muted" id="clear" hidden>Clear all</button></div><div class="history" id="history"></div>
-<dialog id="guide"><h2>Using BookDrop</h2><p><b>Search.</b> Use a title, author, ISBN or a direct HTTPS file link. We check Open Library, Internet Archive, Google Books, Project Gutenberg and GITenberg. Text editions are rebuilt from the full text on your device.</p><p><b>Anna’s Archive.</b> Tap Check Anna’s Archive to send only the selected title, author and format to annas-archive.gl. BookDrop can use public files the source allows it to read. Partner queues and sign-ins cannot run here.</p><p><b>Keep a book.</b> Download saves the file on this device. Tap Share, then Books to keep a separate copy. Clearing site data can erase local downloads and search history. Only download files you have permission to use.</p><details id="timer"><summary>Optional reminder</summary><div class="row"><label><input type="number" min="1" max="86400" id="seconds" value="37" inputmode="numeric"> seconds</label><button class="chip" id="start">Start timer</button></div><p class="hint">This is a personal timer. It does not start a download or send push notifications.</p></details>
+<dialog id="guide"><h2>Using BookDrop</h2><p><b>Anna’s Archive.</b> The first search opens setup for a free iPhone helper. You can then search the archive directly from BookDrop, choose an edition and share it to Books. The helper shows its own Downloads. Leave it open for the partner wait and any verification.</p><p><b>Other catalogs.</b> Choose this tab for Open Library, Internet Archive, Google Books and Project Gutenberg. Some EPUBs are built from GITenberg text on your device. Direct HTTPS file links work when the host permits BookDrop to read them.</p><p><b>Keep a book.</b> Download saves the file on this device. Tap Share, then Books to keep a separate copy. Clearing site data can erase local downloads and search history. Only download files you have permission to use.</p><details id="timer"><summary>Optional reminder</summary><div class="row"><label><input type="number" min="1" max="86400" id="seconds" value="37" inputmode="numeric"> seconds</label><button class="chip" id="start">Start timer</button></div><p class="hint">This is a personal timer. It does not start a download or send push notifications.</p></details>
 <button class="go" id="done">Done</button></dialog>
 <dialog id="remove"><h2>Remove download?</h2><p id="removeInfo"></p><button class="go" id="confirmRemove">Remove from BookDrop</button><button id="keep">Keep book</button></dialog>
-<dialog id="archive"><h2>Anna’s Archive</h2><p id="archiveName"></p><div id="archiveBody" role="status"></div><button id="archiveDone" class="go">Close</button></dialog>
+<dialog id="archive" aria-labelledby="introTitle">
+<h2 id="introTitle">Set up Anna’s Archive</h2>
+<p>Install the free BookDrop helper once. It runs searches on this iPhone and shows the archive’s own results.</p>
+<ol><li>Install <a href="https://apps.apple.com/us/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> from the App Store.</li>
+<li><a href="./BookDropArchive.scriptable" download="BookDropArchive.scriptable" id="downloadHelper">Download BookDropArchive.scriptable</a> and open it in Files.</li>
+<li>Choose <b>Share</b>, then <b>Scriptable</b>. Add the script and keep its name <b>BookDropArchive</b>.</li></ol>
+<details id="copyGuide"><summary>Install by copying the script instead</summary>
+<p class="hint">Review the code below. In Scriptable, tap +, paste the code, name the script BookDropArchive and tap Done.</p>
+<textarea id="source" aria-label="BookDropArchive script" readonly></textarea><button id="copy" class="chip">Copy script</button><small id="copied" role="status"></small></details>
+<p class="hint">Your search goes to annas-archive.gl. The helper stores downloads separately on this phone. It uses the free queue and may ask you to complete a browser check.</p>
+<a id="openArchive" class="go" href="scriptable:///run/BookDropArchive">Open BookDrop Archive</a><button id="archiveDone">Close</button></dialog>
 <dialog id="send"><h2 id="ready">File ready</h2><p id="name"></p><p id="shareHint"></p><div id="save"></div><button class="go" id="share">Share</button><button id="cancel">Done</button></dialog>
-</main><script src="./app.js?v=4"></script></body></html>
+</main><script src="./app.js?v=5"></script></body></html>

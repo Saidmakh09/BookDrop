@@ -26,6 +26,7 @@ function remember(key,value){try{localStorage.setItem('bookDrop'+key,value)}catc
 let format=pref('Format','EPUB')==='PDF'?'PDF':'EPUB',recent=[];
 try{recent=JSON.parse(pref('Recent','[]')).filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&['EPUB','PDF'].includes(row[1])).slice(0,8)}catch{}
 let book,objectURL,active,session;
+let archiveMode=pref('Mode','anna')==='anna',installed=pref('Installed5','no')==='yes';
 function select(f){
  format=f;remember('Format',f);
  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===f)));
@@ -36,9 +37,9 @@ function historyList(){
  const h=$('history');
  h.textContent=recent.length?'':'Your searches will appear here.';
  $('clear').hidden=!recent.length;
- for(const [title,f] of recent){
-  const a=button('',()=>{reset();q.value=title;select(f);$('form').requestSubmit();window.scrollTo(0,0)},'past');
-  a.append(tag('span',title),tag('b',f+' ↻'));h.append(a);
+ for(const [title,f,source] of recent){
+  const a=button('',()=>{q.value=title;useSource(source?source==='anna':archiveMode);select(f);$('form').requestSubmit();window.scrollTo(0,0)},'past');
+  a.append(tag('span',title),tag('b',(source==='anna'?'Archive · ':'')+f));h.append(a);
  }
  remember('Recent',JSON.stringify(recent));
 }
@@ -50,7 +51,13 @@ function reset(){
  session?.op.abort();session=null;
  results.replaceChildren();statusBox.textContent='';
  $('discover').hidden=false;document.body.classList.remove('searching');
- $('label').textContent=isLink(q.value.trim())?'Get file':'Search in BookDrop';
+ const value=q.value.trim();
+ const link=isLink(value);
+ const useArchive=link?isRecord(value):archiveMode;
+ $('label').textContent=useArchive?(link?'Open archive edition':'Search Anna’s Archive'):link?'Get file':'Search other catalogs';
+ $('setup').hidden=!useArchive;
+ $('setup').textContent=installed?'iPhone helper settings':'Set up iPhone search';
+ $('discover').hidden=useArchive;
 }
 q.oninput=reset;
 $('form').onsubmit=e=>{
@@ -58,15 +65,13 @@ $('form').onsubmit=e=>{
  if(!text){q.focus();return}
  reset();q.blur();
  if(!isLink(text)){
-  recent=[[text,format],...recent.filter(([t,f])=>t!==text||f!==format)].slice(0,8);
-  historyList();lookup(text);return;
+  const source=archiveMode?'anna':'other';
+  recent=[[text,format,source],...recent.filter(([t,f,m])=>t!==text||f!==format||m!==source)].slice(0,8);
+  historyList();if(archiveMode)startArchive(text);else lookup(text);return;
  }
  const u=safeURL(text.includes('://')?text:'https://'+text);
  if(!u){statusBox.textContent='Paste an HTTPS file link.';return}
- if(/^(www\.)?annas-archive\.gl$/i.test(u.hostname)&&/^\/(md5\/|search(?:\/|$)|slow_download\/)/.test(u.pathname)){
-  const box=tag('div','','band');results.append(box);
-  checkArchive({title:'Archive book',author:''},box,u);return;
- }
+ if(isRecord(u.href)){startArchive(u.href.replace('://www.', '://'));return}
  let title='Book';
  try{title=decodeURIComponent(u.pathname.split('/').pop()).replace(/\.(epub|pdf)$/i,'')||title}catch{}
  receive({title,author:''},[u.href],'',statusBox);
@@ -405,7 +410,7 @@ function card(b,i,pick=false){
   const dl=button('Download '+f+' ↓',()=>receive(b,b.files[f],f,note),'dl');
   actions.append(dl)
  }
- if(!pick&&!formats.length&&!session?.archiveUnavailable)actions.append(archiveButton(b,note));
+ if(!pick&&!formats.length)actions.append(archiveButton(b,note));
  desc.append(actions,note);return row
 }
 function paintPicks(){
@@ -435,7 +440,7 @@ function paint(s){
  const books=combine(s).sort((a,b)=>score(b,s.text)-score(a,s.text));
  const files=books.filter(b=>Object.keys(b.files).length).slice(0,10);
  const other=books.filter(b=>!Object.keys(b.files).length).slice(0,10-files.length);
- const fingerprint=JSON.stringify([format,files,other,s.waiting>0,s.archiveUnavailable]);
+ const fingerprint=JSON.stringify([format,files,other,s.waiting>0]);
  if(s.paint===fingerprint)return;
  s.paint=fingerprint;
  const wasOpen=$('more')?.open&&!!results.querySelector('h2');
@@ -448,11 +453,10 @@ function paint(s){
   const band=tag('div','','band');
   band.append(tag('strong',s.sources?'No direct download found':'Catalogs didn’t respond'),
    tag('p',s.sources?'The catalogs returned no downloadable EPUB or PDF for this search.':'Try searching again in a moment.','hint'));
-  if(!other.length&&!s.archiveUnavailable){
+  if(!other.length){
    const note=tag('div','','notice');
    band.append(archiveButton({title:s.text},note),note);
   }
-  if(s.archiveUnavailable)band.append(tag('p','Anna’s Archive could not be read in this search.','notice'));
   results.append(band)
  }
  if(other.length){
@@ -493,83 +497,70 @@ async function lookup(text){
  ]);
 }
 
-// Ask only on an explicit tap. Reading a public catalog page and finding a
-// downloadable file are separate outcomes. Treat a challenge as unavailable.
-const archiveOrigin='https://annas-archive.gl';
-let archiveOp;
-function archiveButton(b,note){
- return button('Check Anna’s Archive',()=>checkArchive(b,note),'arch')
+// GitHub Pages cannot run the archive's interactive browser checks.
+// Explicit user taps launch the installed, on-device BookDropArchive helper.
+function isRecord(s){
+ return /^(?:https:\/\/)?(?:www\.)?annas-archive\.gl\/(?:search(?:[/?#]|$)|(?:slow_download|md5)\/[a-f0-9]{32}(?:[/?#]|$))/i.test(s)
 }
-function publicHTML(html){
- const inert=document.createElement('template');
- inert.innerHTML=html;
- return Array.from(inert.content.querySelectorAll('a[href]')).flatMap(a=>{
-  const u=safeURL(a.getAttribute('href'),archiveOrigin);
-  if(!u||u.origin!==archiveOrigin)return [];
-  return [{url:u,label:a.textContent.replace(/\s+/g,' ').trim().slice(0,220)}]
- })
+function useSource(anna){
+ archiveMode=anna;remember('Mode',anna?'anna':'other');
+ $('annaMode').setAttribute('aria-pressed',String(anna));
+ $('otherMode').setAttribute('aria-pressed',String(!anna));
+ reset()
 }
-async function archivePage(url,signal){
- return request(url,signal,async r=>{
-  if(new URL(r.url).origin!==archiveOrigin)throw Error('Different site');
-  const data=await readBlob(r,4000000);
-  const type=await fileType(data);
-  if(type)return {data,type};
-  if(!r.headers.get('content-type')?.includes('html'))throw Error('Invalid response');
-  return {links:publicHTML(await data.text())};
- })
+$('annaMode').onclick=()=>useSource(true);
+$('otherMode').onclick=()=>useSource(false);
+function launchAddress(text){
+ let term=text.trim();
+ let kind=format;
+ if(isRecord(term)){
+  const u=new URL(term.includes('://')?term:'https://'+term);
+  const id=u.pathname.match(/^\/(?:md5|slow_download)\/([a-f0-9]{32})/i)?.[1];
+  term=id?'https://annas-archive.gl/md5/'+id:u.searchParams.get('q')||'';
+  const f=u.searchParams.get('ext')?.toUpperCase();
+  if(['EPUB','PDF'].includes(f))kind=f
+ }else if(isLink(term)){term=''}
+ return 'scriptable:///run/BookDropArchive?term='+encodeURIComponent(term.slice(0,280))+'&format='+kind
 }
-async function checkArchive(b,note,provided){
- archiveOp?.abort();archiveOp=new AbortController();
- const {signal}=archiveOp;
- const title=[b.title,b.author].filter(Boolean).join(' ');
- const url=provided||new URL('/search',archiveOrigin);
- if(!provided){url.searchParams.set('q',title);url.searchParams.set('ext',format.toLowerCase())}
- const box=$('archiveBody');
- $('archiveName').textContent=title;
- $('archive').showModal();
- const unavailable='No direct file was returned. BookDrop can’t read a partner queue or a sign-in page. No download was started.';
- async function check(url){
-  box.replaceChildren(tag('p','Checking Anna’s Archive for a direct file…','hint'));
-  try{
-   const {data,type,links}=await archivePage(url,signal);
-   if(signal.aborted)return;
-   if(data){
-    $('archive').close();
-    await saveBook(b,data,type,false);return
-   }
-   const items=new Map();
-   for(const entry of links){
-    const ext=entry.url.pathname.match(/\.(epub|pdf)$/i)?.[1]?.toUpperCase();
-    if(ext)items.set(entry.url.href,{ext,...entry});
-    else if(url.pathname==='/search'&&/^\/md5\/[a-f0-9]{32}\/?$/i.test(entry.url.pathname)&&entry.label&&
-      new RegExp('\\b'+format+'\\b','i').test(entry.label))items.set(entry.url.href,entry);
-    if(items.size>=10)break;
-   }
-   box.replaceChildren();
-   if(!items.size){box.append(tag('p',unavailable));return}
-   for(const item of items.values()){
-    const hit=tag('div','','hit');
-    hit.append(tag('small',item.label||item.url.pathname.split('/').pop()));
-    if(item.ext)hit.append(button('Download '+item.ext,()=>{
-     $('archive').close();receive(b,[item.url.href],item.ext,note)
-    }));
-    else hit.append(button('Check this edition',()=>check(item.url)));
-    box.append(hit)
-   }
-  }catch{
-   if(!signal.aborted){
-    if(session){session.archiveUnavailable=true;paint(session)}
-    box.replaceChildren(tag('p','BookDrop could not read this page from Anna’s Archive. No file was saved.'))
-   }
-  }
- }
- await check(url)
+function openSetup(text){
+ $('openArchive').href=launchAddress(text);
+ $('openArchive').textContent=text?'Continue with this search':'Open BookDrop Archive';
+ $('introTitle').textContent=installed?'BookDrop Archive':'Set up Anna’s Archive';
+ if(!$('archive').open)$('archive').showModal()
 }
+function startArchive(text){
+ if(!installed){openSetup(text);return}
+ const a=tag('a','');a.href=launchAddress(text);
+ document.body.append(a);a.click();a.remove();
+ statusBox.replaceChildren(tag('span','Search opens in the BookDrop helper. '),button('Set up again',()=>openSetup(text)))
+}
+$('openArchive').onclick=()=>{
+ installed=true;remember('Installed5','yes');$('archive').close();reset()
+};
 $('archiveDone').onclick=()=>$('archive').close();
-$('archive').onclose=()=>archiveOp?.abort();
+$('setup').onclick=()=>openSetup(q.value.trim());
+$('copyGuide').ontoggle=async()=>{
+ if(!$('copyGuide').open||$('source').value)return;
+ $('copy').disabled=true;
+ try{
+  const r=await fetch('./BookDropArchive.scriptable',{cache:'no-cache'});
+  if(!r.ok)throw Error();
+  const app=await r.json();
+  if(app.name!=='BookDropArchive'||typeof app.script!=='string')throw Error();
+  $('source').value=app.script;$('copy').disabled=false
+ }catch{$('copied').textContent='Could not load the script. Reopen this section to retry.'}
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('source').value);$('copied').textContent='Copied. Paste into a new script named BookDropArchive.'}
+ catch{$('source').focus();$('source').select();$('copied').textContent='Press and hold the selected text, then choose Copy.'}
+};
+function archiveButton(b){
+ return button('Search Anna’s Archive',()=>startArchive([b.title,b.author].filter(Boolean).join(' ')),'arch')
+}
+
 document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>select(b.textContent));
-select(format);historyList();shelf();
+select(format);historyList();shelf();useSource(archiveMode);
+if(new URLSearchParams(location.search).get('setup')==='archive')openSetup('');
 let deadline=0,tick;
 try{deadline=Number(localStorage.bookDropAlarm)||0}catch{}
 function updateTimer(){
